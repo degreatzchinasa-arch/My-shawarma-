@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Good Shawarma — 2D Shawarma Shop Game</title>
+  <meta name="description" content="Play Good Shawarma, a cozy hand-drawn 2D shawarma shop simulation game. Stamp toppings, squeeze sauces, roll wraps, and serve happy customers!" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌯</text></svg>" />
+  <link rel="preload" as="image" href="assets/sauce-drop.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Patrick+Hand&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="game-shell" class="game-shell">
+    <!-- ==================== TOP HALF: CUSTOMER COUNTER ==================== -->
+    <header id="counter-zone" class="counter-zone" aria-label="Customer counter">
+      <div class="shop-bg" aria-hidden="true"></div>
+
+      <!-- Top HUD Bar -->
+      <div class="hud-bar" role="status" aria-live="polite">
+        <div class="hud-pill hud-money" id="hud-money-wrap" title="Total earnings">
+          <span class="hud-label">Cash</span>
+          <span class="hud-value" id="hud-money">₦0</span>
+        </div>
+
+        <div class="hud-patience-wrap" title="Customer patience">
+          <span class="hud-label hud-patience-label">Patience</span>
+          <div class="patience-track">
+            <div class="patience-fill" id="patience-fill"></div>
+          </div>
+        </div>
+
+        <div class="hud-right-group">
+          <div class="hud-pill hud-orders" title="Orders served">
+            <span class="hud-label">Served</span>
+            <span class="hud-value" id="hud-orders">0</span>
+          </div>
+          <button type="button" id="btn-mute" class="hud-icon-btn" aria-label="Toggle sound" title="Toggle sound">
+            <span id="mute-icon">🔊</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Counter Scene: Customer + Speech Bubble -->
+      <div class="counter-scene">
+        <div class="customer-stage">
+          <div id="customer-actor" class="customer-actor is-hidden">
+            <img
+              id="customer-img"
+              class="customer-img"
+              src="assets/customer-1.png"
+              alt="Customer"
+              draggable="false"
+            />
+          </div>
+          <!-- Wooden counter sill mask to place customer waist-up behind the counter -->
+          <div class="counter-ledge" aria-hidden="true"></div>
+        </div>
+
+        <div id="speech-bubble" class="speech-bubble is-hidden" aria-live="polite">
+          <p class="bubble-greeting" id="bubble-greeting">Order please!</p>
+          <p class="bubble-order" id="bubble-order"></p>
+          <div class="bubble-chips" id="bubble-chips"></div>
+        </div>
+
+        <!-- Floating Popups (+₦1,500, feedback) -->
+        <div id="popup-layer" class="popup-layer" aria-hidden="true"></div>
+        <div id="feedback-toast" class="feedback-toast is-hidden" role="alert"></div>
+      </div>
+    </header>
+
+    <!-- ==================== BOTTOM HALF: PREP KITCHEN COUNTER ==================== -->
+    <main id="kitchen-zone" class="kitchen-zone" aria-label="Shawarma prep kitchen">
+      <!-- Center Prep Board -->
+      <section class="prep-area" aria-label="Shawarma assembly area">
+        <!-- Tiny live ingredient counter pills -->
+        <div class="live-counts" id="live-counts" aria-label="Current wrap ingredients">
+          <span class="count-chip" data-chip="chicken">🍗 <strong id="count-chicken">0</strong></span>
+          <span class="count-chip" data-chip="tomato">🍅 <strong id="count-tomato">0</strong></span>
+          <span class="count-chip" data-chip="lettuce">🥬 <strong id="count-lettuce">0</strong></span>
+          <span class="count-chip" data-chip="onion">🧅 <strong id="count-onion">0</strong></span>
+          <span class="count-chip count-sauce" data-chip="garlic">G <strong id="count-garlic">0</strong></span>
+          <span class="count-chip count-sauce" data-chip="mustard">Y <strong id="count-mustard">0</strong></span>
+        </div>
+
+        <div class="prep-mat">
+          <!-- Open Flatbread Stage -->
+          <div id="flatbread-stage" class="flatbread-stage" aria-label="Open flatbread — drag with a sauce bottle selected to squeeze sauce">
+            <img
+              id="flatbread-img"
+              class="flatbread-img"
+              src="assets/flatbread.png"
+              alt="Open flatbread"
+              draggable="false"
+            />
+            <img
+              id="sauce-drizzle-overlay"
+              class="sauce-drizzle-overlay"
+              src="assets/sauce-drizzle.png"
+              alt=""
+              draggable="false"
+            />
+            <div id="toppings-layer" class="toppings-layer"></div>
+            <div id="sauce-layer" class="sauce-layer"></div>
+            <div id="squeeze-hint" class="squeeze-hint is-hidden">Drag across wrap to squeeze!</div>
+          </div>
+
+          <!-- Styled CSS Hand-Drawn Rolled Shawarma Wrap (no extra image file) -->
+          <div id="rolled-wrap" class="rolled-wrap is-hidden" aria-label="Rolled shawarma wrap">
+            <div class="wrap-peek" aria-hidden="true">
+              <span class="peek-lettuce"></span>
+              <span class="peek-tomato"></span>
+              <span class="peek-chicken"></span>
+              <span class="peek-onion"></span>
+            </div>
+            <div class="wrap-body">
+              <div class="wrap-spiral"></div>
+              <div class="wrap-grill-marks"></div>
+              <div class="wrap-paper">
+                <div class="wrap-paper-stripe"></div>
+                <span class="wrap-stamp">GOOD<br />SHAWARMA</span>
+              </div>
+            </div>
+            <div class="wrap-shadow" aria-hidden="true"></div>
+          </div>
+        </div>
+
+        <!-- Action Buttons Row -->
+        <div class="action-row">
+          <button type="button" id="btn-trash" class="pencil-btn btn-trash" aria-label="Clear and trash current wrap">
+            <span class="btn-icon">🗑</span>
+            <span>Clear</span>
+          </button>
+
+          <button type="button" id="btn-roll" class="pencil-btn btn-roll" aria-label="Roll shawarma wrap">
+            <span class="btn-icon">🌯</span>
+            <span>Roll Shawarma</span>
+          </button>
+
+          <button type="button" id="btn-serve" class="pencil-btn btn-serve" aria-label="Serve customer">
+            <span class="btn-icon">✓</span>
+            <span>Serve Customer</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- CSS Flexbox Ingredients & Sauces Dock -->
+      <section class="ingredients-dock" aria-label="Ingredients and sauces">
+        <div class="trays-group">
+          <button type="button" class="tray-btn" data-ingredient="chicken" aria-label="Add chicken">
+            <div class="tray-visual">
+              <img class="tray-base" src="assets/tray.png" alt="" draggable="false" />
+              <div class="tray-pile pile-chicken">
+                <img src="assets/chicken.png" alt="" draggable="false" />
+                <img src="assets/chicken.png" alt="" draggable="false" />
+                <img src="assets/chicken.png" alt="" draggable="false" />
+              </div>
+            </div>
+            <span class="dock-label">Chicken</span>
+          </button>
+
+          <button type="button" class="tray-btn" data-ingredient="tomato" aria-label="Add tomato">
+            <div class="tray-visual">
+              <img class="tray-base" src="assets/tray.png" alt="" draggable="false" />
+              <div class="tray-pile pile-tomato">
+                <img src="assets/tomato.png" alt="" draggable="false" />
+                <img src="assets/tomato.png" alt="" draggable="false" />
+                <img src="assets/tomato.png" alt="" draggable="false" />
+              </div>
+            </div>
+            <span class="dock-label">Tomato</span>
+          </button>
+
+          <button type="button" class="tray-btn" data-ingredient="lettuce" aria-label="Add lettuce">
+            <div class="tray-visual">
+              <img class="tray-base" src="assets/tray.png" alt="" draggable="false" />
+              <div class="tray-pile pile-lettuce">
+                <img src="assets/lettuce.png" alt="" draggable="false" />
+                <img src="assets/lettuce.png" alt="" draggable="false" />
+                <img src="assets/lettuce.png" alt="" draggable="false" />
+              </div>
+            </div>
+            <span class="dock-label">Lettuce</span>
+          </button>
+
+          <button type="button" class="tray-btn" data-ingredient="onion" aria-label="Add red onion">
+            <div class="tray-visual">
+              <img class="tray-base" src="assets/tray.png" alt="" draggable="false" />
+              <div class="tray-pile pile-onion">
+                <img src="assets/onion.png" alt="" draggable="false" />
+                <img src="assets/onion.png" alt="" draggable="false" />
+                <img src="assets/onion.png" alt="" draggable="false" />
+              </div>
+            </div>
+            <span class="dock-label">Onion</span>
+          </button>
+        </div>
+
+        <div class="bottles-group" aria-label="Sauce squeeze bottles">
+          <button type="button" class="bottle-btn" data-sauce="garlic" aria-label="Select white garlic sauce">
+            <img src="assets/garlic-bottle.png" alt="Garlic sauce bottle" draggable="false" />
+            <span class="dock-label">Garlic</span>
+          </button>
+
+          <button type="button" class="bottle-btn" data-sauce="mustard" aria-label="Select yellow creamy sauce">
+            <img src="assets/mustard-bottle.png" alt="Yellow creamy sauce bottle" draggable="false" />
+            <span class="dock-label">Creamy</span>
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Intro Start Overlay -->
+    <div id="start-overlay" class="start-overlay" role="dialog" aria-modal="true" aria-labelledby="game-title">
+      <div class="start-card">
+        <div class="start-badge">Fresh off the spit</div>
+        <h1 id="game-title" class="start-title">Good Shawarma</h1>
+        <p class="start-desc">
+          Tap trays to stamp fillings, pick a bottle &amp; drag to squeeze sauce, roll it tight, and serve before patience runs out!
+        </p>
+        <div class="start-steps">
+          <span>1. Tap Fillings</span>
+          <span>2. Drag Sauce</span>
+          <span>3. Roll &amp; Serve</span>
+        </div>
+        <button type="button" id="btn-start" class="pencil-btn btn-start">Open Shop</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
